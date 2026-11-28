@@ -34,8 +34,6 @@ DrumPlugAudioProcessorEditor::DrumPlugAudioProcessorEditor(DrumPlugAudioProcesso
     genreBox.onChange = [this]
     {
         const auto selected = genreBox.getSelectedId() - 1;
-        const juce::ScopedLock lock(processor.getEngine().getPattern().genre == drumplug::Genre::Afrobeats
-            ? juce::CriticalSection() : juce::CriticalSection());
         processor.getEngine().setGenre(static_cast<drumplug::Genre>(juce::jlimit(0, 3, selected)));
         processor.regenerate();
         refreshPattern();
@@ -129,6 +127,7 @@ void DrumPlugAudioProcessorEditor::refreshPattern()
         }
     }
     bpmSlider.setValue(pattern.bpm, juce::dontSendNotification);
+    repaint();
 }
 
 void DrumPlugAudioProcessorEditor::paint(juce::Graphics& g)
