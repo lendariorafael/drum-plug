@@ -222,7 +222,7 @@ namespace drumplug
             {
                 const float vel = pattern.lanes[static_cast<size_t>(lane)].velocity[static_cast<size_t>(step)];
                 if (vel > 0.001f)
-                    addHit(sequence, midiNotes[lane], static_cast<double>(step) / 4.0, vel);
+                    addHit(sequence, midiNotes[lane], (static_cast<double>(step) / 4.0) * (60.0 / pattern.bpm), vel);
             }
             sequence.updateMatchedPairs();
             file.addTrack(sequence);
