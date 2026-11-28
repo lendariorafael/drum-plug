@@ -24,6 +24,12 @@ namespace drumplug
         pattern.lanes[static_cast<int>(lane)].locked = locked;
     }
 
+    void DrumEngine::setStepVelocity(Lane lane, int step, float value)
+    {
+        if (step >= 0 && step < stepCount)
+            pattern.lanes[static_cast<int>(lane)].velocity[static_cast<size_t>(step)] = juce::jlimit(0.0f, 1.0f, value);
+    }
+
     bool DrumEngine::chance(float probability)
     {
         return std::uniform_real_distribution<float>(0.0f, 1.0f)(random) < probability;
