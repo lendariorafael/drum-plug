@@ -12,16 +12,16 @@ public:
 
 private:
     DrumPlugAudioProcessor& processor;
-    juce::Label brand, subtitle, bpmLabel, genreLabel;
+    juce::Label brand, subtitle, bpmLabel, genreLabel, tempoValue;
     juce::ComboBox genreBox;
     juce::Slider bpmSlider;
-    juce::TextButton generateButton { "GENERATE" }, midiButton { "EXPORT MIDI" }, stemsButton { "EXPORT WAV STEMS" };
+    juce::TextButton startButton { "START" }, stopButton { "STOP" };
+    juce::TextButton generateButton { "RE-GENERATE" }, midiButton { "EXPORT MIDI" }, stemsButton { "EXPORT STEMS" };
     std::array<juce::TextButton, drumplug::laneCount> lockButtons;
     std::array<juce::Label, drumplug::laneCount> laneLabels;
-    std::array<std::array<juce::Component, drumplug::stepCount>, drumplug::laneCount> stepCells;
 
     void refreshPattern();
-    void styleButton(juce::TextButton& button, bool primary = false);
+    void styleButton(juce::TextButton& button, juce::Colour fill, juce::Colour text);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(DrumPlugAudioProcessorEditor)
 };
