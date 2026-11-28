@@ -172,22 +172,21 @@ namespace drumplug
                     {
                         case Lane::Kick:
                         {
-                            const double frequency = 42.0 + 105.0 * std::exp(-t * 32.0);
                             const double phase = 2.0 * pi * (42.0 * t + (105.0 / 32.0) * (1.0 - std::exp(-32.0 * t)));
                             sample = static_cast<float>(std::sin(phase) * std::exp(-t * 10.5));
                             break;
                         }
                         case Lane::Snare:
-                            sample = (0.72f * randomNoise + 0.28f * std::sin(2.0 * pi * 185.0 * t))
-                                     * static_cast<float>(std::exp(-t * 20.0));
+                            sample = static_cast<float>((0.72f * randomNoise + 0.28f * std::sin(2.0 * pi * 185.0 * t))
+                                     * std::exp(-t * 20.0));
                             break;
                         case Lane::Hats:
                         case Lane::Shaker:
                             sample = randomNoise * static_cast<float>(std::exp(-t * (lane == Lane::Hats ? 55.0 : 24.0)));
                             break;
                         case Lane::Percussion:
-                            sample = (0.58f * randomNoise + 0.42f * std::sin(2.0 * pi * 720.0 * t))
-                                     * static_cast<float>(std::exp(-t * 28.0));
+                            sample = static_cast<float>((0.58f * randomNoise + 0.42f * std::sin(2.0 * pi * 720.0 * t))
+                                     * std::exp(-t * 28.0));
                             break;
                         default: break;
                     }
@@ -210,7 +209,7 @@ namespace drumplug
     void DrumEngine::addHit(juce::MidiMessageSequence& sequence, int note, double beat, float vel) const
     {
         sequence.addEvent(juce::MidiMessage::noteOn(1, note, static_cast<juce::uint8>(juce::jlimit(1, 127, static_cast<int>(vel * 127.0f)))), beat);
-        sequence.addEvent(juce::MidiMessage::noteOff(1, note, 0), beat + 0.12);
+        sequence.addEvent(juce::MidiMessage::noteOff(1, note, static_cast<juce::uint8>(0)), beat + 0.12);
     }
 
     juce::MidiFile DrumEngine::createMidiFile() const
