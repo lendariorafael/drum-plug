@@ -33,6 +33,7 @@ namespace drumplug
         void setGenre(Genre genre);
         void setBpm(double bpm);
         void setLocked(Lane lane, bool locked);
+        void setStepVelocity(Lane lane, int step, float velocity);
         void generate();
 
         juce::AudioBuffer<float> renderLoop(double sampleRate, int laneToRender = -1) const;
