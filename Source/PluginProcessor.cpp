@@ -14,21 +14,28 @@ void DrumPlugAudioProcessor::prepareToPlay(double sampleRate, int)
     currentSampleRate = sampleRate;
     loopBuffer = engine.renderLoop(currentSampleRate);
     playhead = 0;
+    playing.store(false);
 }
 
-void DrumPlugAudioProcessor::releaseResources() {}
+void DrumPlugAudioProcessor::releaseResources()
+{
+    playing.store(false);
+}
 
 void DrumPlugAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
     midi.clear();
-    const juce::ScopedLock lock(engineLock);
 
-    const int outputChannels = getTotalNumOutputChannels();
-    for (int channel = getTotalNumInputChannels(); channel < outputChannels; ++channel)
-        buffer.clear(channel, 0, buffer.getNumSamples());
+    for (int channel = 0; channel < getTotalNumOutputChannels(); ++channel)
+        if (channel < buffer.getNumChannels())
+            buffer.clear(channel, 0, buffer.getNumSamples());
 
-    if (loopBuffer.getNumSamples() <= 1)
+    if (!playing.load())
+        return;
+
+    const juce::ScopedTryLock lock(engineLock);
+    if (!lock.isLocked() || loopBuffer.getNumSamples() <= 1)
         return;
 
     for (int sample = 0; sample < buffer.getNumSamples(); ++sample)
@@ -48,8 +55,25 @@ void DrumPlugAudioProcessor::regenerate()
     playhead = 0;
 }
 
+void DrumPlugAudioProcessor::startPlayback()
+{
+    const juce::ScopedLock lock(engineLock);
+    if (loopBuffer.getNumSamples() <= 1)
+        loopBuffer = engine.renderLoop(currentSampleRate);
+    playhead = 0;
+    playing.store(true);
+}
+
+void DrumPlugAudioProcessor::stopPlayback()
+{
+    playing.store(false);
+    const juce::ScopedLock lock(engineLock);
+    playhead = 0;
+}
+
 void DrumPlugAudioProcessor::exportMidi()
 {
+    const juce::ScopedLock lock(engineLock);
     juce::MidiFile midi = engine.createMidiFile();
     auto folder = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("DrumPlugExports");
     folder.createDirectory();
@@ -109,7 +133,6 @@ void DrumPlugAudioProcessor::setStateInformation(const void* data, int size)
     const juce::ScopedLock lock(engineLock);
     engine.setGenre(static_cast<drumplug::Genre>(juce::jlimit(0, 3, static_cast<int>(state.getProperty("genre", 0)))));
     engine.setBpm(static_cast<double>(state.getProperty("bpm", 100.0)));
-    auto pattern = engine.getPattern();
     for (int lane = 0; lane < drumplug::laneCount; ++lane)
     {
         engine.setLocked(static_cast<drumplug::Lane>(lane), static_cast<bool>(state.getProperty("lock" + juce::String(lane), false)));
@@ -118,6 +141,7 @@ void DrumPlugAudioProcessor::setStateInformation(const void* data, int size)
     }
     loopBuffer = engine.renderLoop(currentSampleRate);
     playhead = 0;
+    playing.store(false);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
