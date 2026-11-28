@@ -114,7 +114,7 @@ void DrumPlugAudioProcessor::setStateInformation(const void* data, int size)
     {
         engine.setLocked(static_cast<drumplug::Lane>(lane), static_cast<bool>(state.getProperty("lock" + juce::String(lane), false)));
         for (int step = 0; step < drumplug::stepCount; ++step)
-            pattern.lanes[static_cast<size_t>(lane)].velocity[static_cast<size_t>(step)] = static_cast<float>(state.getProperty("hit" + juce::String(lane) + "_" + juce::String(step), 0.0f));
+            engine.setStepVelocity(static_cast<drumplug::Lane>(lane), step, static_cast<float>(state.getProperty("hit" + juce::String(lane) + "_" + juce::String(step), 0.0f)));
     }
     loopBuffer = engine.renderLoop(currentSampleRate);
     playhead = 0;
