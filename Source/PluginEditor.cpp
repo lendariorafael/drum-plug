@@ -128,7 +128,6 @@ void DrumPlugAudioProcessorEditor::styleButton(juce::TextButton& button, juce::C
     button.setColour(juce::TextButton::buttonColourId, fill);
     button.setColour(juce::TextButton::textColourOffId, foreground);
     button.setClickingTogglesState(false);
-    button.setColour(juce::TextButton::outlineColourId, juce::Colours::transparentBlack);
 }
 
 void DrumPlugAudioProcessorEditor::refreshPattern()
