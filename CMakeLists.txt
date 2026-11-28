@@ -31,6 +31,9 @@ juce_add_plugin(DrumPlug
     COPY_PLUGIN_AFTER_BUILD FALSE
 )
 
+# Generate JuceHeader.h because the source files include it.
+juce_generate_juce_header(DrumPlug)
+
 target_sources(DrumPlug PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
