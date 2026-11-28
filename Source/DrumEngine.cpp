@@ -168,30 +168,71 @@ namespace drumplug
                     float sample = 0.0f;
                     const float randomNoise = noise(noiseRandom);
 
+                    const auto genre = pattern.genre;
                     switch (lane)
                     {
                         case Lane::Kick:
                         {
-                            const double phase = 2.0 * pi * (42.0 * t + (105.0 / 32.0) * (1.0 - std::exp(-32.0 * t)));
-                            sample = static_cast<float>(std::sin(phase) * std::exp(-t * 10.5));
+                            // Each style has its own kick body, pitch movement and decay.
+                            double baseHz = 48.0, sweepHz = 92.0, pitchDecay = 28.0, tail = 10.0;
+                            if (genre == Genre::Afrobeats) { baseHz = 48.0; sweepHz = 86.0; pitchDecay = 25.0; tail = 9.5; }
+                            if (genre == Genre::Trap)      { baseHz = 43.0; sweepHz = 145.0; pitchDecay = 42.0; tail = 13.5; }
+                            if (genre == Genre::RnB)       { baseHz = 52.0; sweepHz = 62.0; pitchDecay = 19.0; tail = 8.0; }
+                            if (genre == Genre::Zouk)      { baseHz = 50.0; sweepHz = 76.0; pitchDecay = 23.0; tail = 10.8; }
+                            const double phase = 2.0 * pi * (baseHz * t + (sweepHz / pitchDecay) * (1.0 - std::exp(-pitchDecay * t)));
+                            const float body = static_cast<float>(std::sin(phase) * std::exp(-tail * t));
+                            const float click = (genre == Genre::Trap ? 0.18f : 0.07f) * randomNoise * static_cast<float>(std::exp(-t * 115.0));
+                            sample = body + click;
                             break;
                         }
                         case Lane::Snare:
-                            sample = static_cast<float>((0.72f * randomNoise + 0.28f * std::sin(2.0 * pi * 185.0 * t))
-                                     * std::exp(-t * 20.0));
+                        {
+                            double toneHz = 185.0, decay = 20.0;
+                            float noiseMix = 0.72f;
+                            if (genre == Genre::Afrobeats) { toneHz = 205.0; decay = 19.0; noiseMix = 0.64f; }
+                            if (genre == Genre::Trap)      { toneHz = 190.0; decay = 25.0; noiseMix = 0.88f; }
+                            if (genre == Genre::RnB)       { toneHz = 245.0; decay = 17.0; noiseMix = 0.52f; }
+                            if (genre == Genre::Zouk)      { toneHz = 225.0; decay = 21.0; noiseMix = 0.58f; }
+                            const float tone = static_cast<float>(std::sin(2.0 * pi * toneHz * t));
+                            const float snap = randomNoise * static_cast<float>(std::exp(-t * (genre == Genre::Trap ? 72.0 : 58.0)));
+                            sample = (noiseMix * snap + (1.0f - noiseMix) * tone) * static_cast<float>(std::exp(-t * decay));
                             break;
+                        }
                         case Lane::Hats:
+                        {
+                            const double decay = genre == Genre::Trap ? 72.0 : (genre == Genre::RnB ? 88.0 : 62.0);
+                            const float metallic = 0.72f * randomNoise + 0.18f * static_cast<float>(std::sin(2.0 * pi * 7400.0 * t))
+                                                   + 0.10f * static_cast<float>(std::sin(2.0 * pi * 9100.0 * t));
+                            sample = metallic * static_cast<float>(std::exp(-t * decay));
+                            break;
+                        }
                         case Lane::Shaker:
-                            sample = randomNoise * static_cast<float>(std::exp(-t * (lane == Lane::Hats ? 55.0 : 24.0)));
+                        {
+                            const double decay = genre == Genre::Trap ? 32.0 : (genre == Genre::RnB ? 21.0 : 27.0);
+                            const float grain = randomNoise * 0.82f + 0.18f * static_cast<float>(std::sin(2.0 * pi * 5100.0 * t));
+                            sample = grain * static_cast<float>(std::exp(-t * decay));
                             break;
+                        }
                         case Lane::Percussion:
-                            sample = static_cast<float>((0.58f * randomNoise + 0.42f * std::sin(2.0 * pi * 720.0 * t))
-                                     * std::exp(-t * 28.0));
+                        {
+                            double toneHz = 720.0, decay = 28.0;
+                            float toneMix = 0.42f;
+                            if (genre == Genre::Afrobeats) { toneHz = 840.0; decay = 24.0; toneMix = 0.48f; }
+                            if (genre == Genre::Trap)      { toneHz = 520.0; decay = 34.0; toneMix = 0.24f; }
+                            if (genre == Genre::RnB)       { toneHz = 660.0; decay = 30.0; toneMix = 0.36f; }
+                            if (genre == Genre::Zouk)      { toneHz = 1080.0; decay = 23.0; toneMix = 0.68f; }
+                            const float wood = static_cast<float>(std::sin(2.0 * pi * toneHz * t));
+                            sample = (1.0f - toneMix) * randomNoise + toneMix * wood;
+                            sample *= static_cast<float>(std::exp(-t * decay));
                             break;
+                        }
                         default: break;
                     }
 
-                    const float gain = vel * (lane == Lane::Kick ? 0.82f : 0.42f);
+                    float gain = vel * (lane == Lane::Kick ? 0.82f : 0.42f);
+                    if (genre == Genre::Trap && lane == Lane::Kick) gain *= 1.12f;
+                    if (genre == Genre::RnB && (lane == Lane::Hats || lane == Lane::Shaker)) gain *= 0.78f;
+                    if (genre == Genre::Zouk && lane == Lane::Percussion) gain *= 1.12f;
                     const float value = sample * gain;
                     const int pos = start + n;
                     output.addSample(0, pos, value);
