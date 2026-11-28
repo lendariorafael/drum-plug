@@ -1,5 +1,6 @@
 #include "DrumEngine.h"
 #include <cmath>
+#include <algorithm>
 
 namespace drumplug
 {
