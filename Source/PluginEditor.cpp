@@ -280,8 +280,8 @@ void DrumPlugAudioProcessorEditor::resized()
     for (int lane = 0; lane < drumplug::laneCount; ++lane)
     {
         const int y = 465 + lane * 34;
-        laneLabels[static_cast<size_t>(lane)].setBounds(48, y + 3, 150, 22);
-        lockButtons[static_cast<size_t>(lane)].setBounds(154, y + 2, 88, 22);
+        laneLabels[static_cast<size_t>(lane)].setBounds(48, y + 3, 98, 22);
+        lockButtons[static_cast<size_t>(lane)].setBounds(150, y + 2, 92, 22);
     }
 
     midiButton.setBounds(48, 664, 150, 34);
