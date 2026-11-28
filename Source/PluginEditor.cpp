@@ -18,7 +18,7 @@ DrumPlugAudioProcessorEditor::DrumPlugAudioProcessorEditor(DrumPlugAudioProcesso
 {
     setSize(1000, 720);
     setResizable(true, true);
-    setResizeLimits(850, 650, 1400, 950);
+    setResizeLimits(850, 720, 1400, 950);
 
     brand.setText("DRUMPLUG", juce::dontSendNotification);
     brand.setFont(juce::Font(juce::FontOptions(25.0f, juce::Font::bold)));
